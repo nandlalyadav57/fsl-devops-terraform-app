@@ -1,0 +1,16 @@
+# Terraform local cache (provider binaries) — regenerable via `terraform init`
+**/.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# Sensitive variable files
+*.tfvars
+*.tfvars.json
+!example.tfvars
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

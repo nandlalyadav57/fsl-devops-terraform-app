@@ -1,0 +1,34 @@
+name: CD Pipeline
+
+on:
+  push:
+    branches: ["stage"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+
+      - name: Terraform Init
+        run: terraform -chdir=infra init
+
+      - name: Terraform Apply (stage env)
+        run: terraform -chdir=infra apply -var="environment=stage" -auto-approve
+
+      - name: Build App
+        run: npm install && npm run build
+
+      - name: Upload to Blob
+        run: |
+          az storage blob upload-batch \
+            -s build \
+            -d app \
+            --account-name fslstage-sa
